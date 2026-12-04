@@ -665,7 +665,7 @@ export default function Component() {
           "radial-gradient(circle at 18% 15%, rgba(255, 0, 127, 0.14), transparent 38%), radial-gradient(circle at 82% 85%, rgba(0, 240, 255, 0.14), transparent 40%), linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 0, 127, 0.04) 1px, transparent 1px)",
         backgroundSize: "100% 100%, 100% 100%, 28px 28px, 28px 28px",
       }}
-      className="relative min-h-screen w-full flex flex-col items-center justify-center text-slate-100 p-4 sm:p-6 font-bold tracking-wide overflow-hidden"
+      className="relative min-h-screen w-full flex flex-col items-center justify-center text-slate-100 p-4 sm:p-6 font-bold tracking-wide overflow-x-hidden"
     >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap');
@@ -733,7 +733,7 @@ export default function Component() {
       <div className="pointer-events-none fixed inset-0 cyber-scanlines z-20" />
       <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 bg-[#0b0718]/92 cyber-panel-texture border border-cyan-500/40 rounded-xl p-6 shadow-[0_0_30px_rgba(0,240,255,0.14),inset_0_0_24px_rgba(255,0,127,0.08)] flex flex-col gap-5 relative overflow-hidden">
-          <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-fuchsia-500 via-cyan-400 to-fuchsia-500" />
+          <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-fuchsia-500 via-cyan-400 to-fuchsia-500" />
           <div className="flex items-center justify-between border-b border-fuchsia-500/30 pb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-fuchsia-500/15 border border-fuchsia-400/50 shadow-[0_0_12px_rgba(255,0,127,0.3)] flex items-center justify-center text-cyan-300">
@@ -769,7 +769,7 @@ export default function Component() {
               <label
                 htmlFor="display-name"
                 style={titleFontStyle}
-                className="text-xs font-bold uppercase tracking-[0.1em] text-cyan-300"
+                className="text-xs font-bold uppercase tracking-widest text-cyan-300"
               >
                 Display Name
               </label>
@@ -792,7 +792,7 @@ export default function Component() {
             <div className="flex flex-col gap-1.5">
               <span
                 style={titleFontStyle}
-                className="text-xs font-bold uppercase tracking-[0.1em] text-cyan-300"
+                className="text-xs font-bold uppercase tracking-widest text-cyan-300"
               >
                 Difficulty
               </span>
@@ -807,7 +807,7 @@ export default function Component() {
                       onClick={() => setDifficulty(key)}
                       className={`py-2 px-1 rounded text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-60 ${
                         active
-                          ? "bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.45)]"
+                          ? "bg-linear-to-r from-cyan-400 to-fuchsia-500 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.45)]"
                           : "text-slate-400 hover:text-cyan-200"
                       }`}
                     >
@@ -867,7 +867,7 @@ export default function Component() {
                 type="submit"
                 disabled={!guessInput.trim()}
                 style={titleFontStyle}
-                className="px-6 py-3 rounded-lg bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-black uppercase tracking-wider transition-all shadow-[0_0_16px_rgba(52,211,153,0.4)] disabled:opacity-40"
+                className="px-6 py-3 rounded-lg bg-linear-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-black uppercase tracking-wider transition-all shadow-[0_0_16px_rgba(52,211,153,0.4)] disabled:opacity-40"
               >
                 Lock In BPM
               </button>
@@ -885,7 +885,7 @@ export default function Component() {
               type="button"
               onClick={handleStartRound}
               style={titleFontStyle}
-              className="w-full py-3.5 px-6 rounded-lg bg-gradient-to-r from-cyan-400 via-sky-400 to-fuchsia-500 hover:brightness-110 text-slate-950 font-black uppercase tracking-[0.14em] text-base flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_rgba(0,240,255,0.35)]"
+              className="w-full py-3.5 px-6 rounded-lg bg-linear-to-r from-cyan-400 via-sky-400 to-fuchsia-500 hover:brightness-110 text-slate-950 font-black uppercase tracking-[0.14em] text-base flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_rgba(0,240,255,0.35)]"
             >
               {phase === "setup" ? <Play className="w-5 h-5 fill-current" /> : <RefreshCw className="w-5 h-5" />}
               {phase === "setup" ? "Start Beat & Timer" : "Start New Beat"}
@@ -938,7 +938,7 @@ export default function Component() {
 
         <div className="lg:col-span-5 flex flex-col gap-6">
           <div className="bg-[#0b0718]/92 cyber-panel-texture border border-fuchsia-500/40 rounded-xl p-6 shadow-[0_0_30px_rgba(255,0,127,0.14),inset_0_0_24px_rgba(0,240,255,0.06)] flex flex-col gap-4 relative overflow-hidden">
-            <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-cyan-400" />
+            <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-cyan-400 via-fuchsia-500 to-cyan-400" />
             <div className="flex items-center justify-between border-b border-cyan-500/30 pb-4">
               <div>
                 <h2
@@ -1002,7 +1002,7 @@ export default function Component() {
           </div>
 
           <div className="bg-[#0b0718]/92 cyber-panel-texture border border-cyan-500/40 rounded-xl p-5 shadow-[0_0_24px_rgba(0,240,255,0.12),inset_0_0_20px_rgba(255,0,127,0.06)] flex flex-col gap-3.5 relative overflow-hidden">
-            <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-fuchsia-500 via-amber-400 to-cyan-400" />
+            <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-fuchsia-500 via-amber-400 to-cyan-400" />
             <div className="flex items-center justify-between border-b border-fuchsia-500/30 pb-3">
               <div>
                 <h2
