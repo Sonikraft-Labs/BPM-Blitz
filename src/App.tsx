@@ -185,12 +185,15 @@ export default function Component() {
 
   useEffect(() => {
     const loadScores = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("leaderboard")
         .select("id, name, time_taken, difficulty, bpm")
         .order("time_taken", { ascending: true })
         .limit(25);
-
+       if (error) {
+        console.error("Load leaderboard failed:", error.message, error);
+        return;
+      }
       if (data) {
         setLeaderboard(
           data.map((row) => ({
@@ -222,7 +225,7 @@ export default function Component() {
   const isPlayingAudioRef = useRef<boolean>(false);
 
   const saveScoreToDb = useCallback(async (entry: Omit<LeaderboardEntry, "id">) => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("leaderboard")
       .insert({
         name: entry.name,
@@ -232,6 +235,10 @@ export default function Component() {
       })
       .select()
       .single();
+    if (error) {
+      console.error("Save score failed:", error.message, error);
+      return;
+    }
 
     if (data) {
       const saved: LeaderboardEntry = {
