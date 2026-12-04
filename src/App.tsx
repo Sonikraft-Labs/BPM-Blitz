@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Play, Square, Volume2, VolumeX, RefreshCw, Music, Check, X, Zap } from "lucide-react";
+import { supabase } from "./supabase";
 
 type Difficulty = "easy" | "intermediate" | "hard";
 type GamePhase = "setup" | "playing" | "won" | "lost";
@@ -49,7 +50,6 @@ const DIFFICULTIES: Record<Difficulty, DifficultyConfig> = {
   hard: { label: "Hard (10s)", seconds: 10 },
 };
 
-const STORAGE_KEY = "bpm_blitz_leaderboard_v1";
 const ACHIEVEMENTS_STORAGE_KEY = "bpm_blitz_achievements_v1";
 
 const ACHIEVEMENTS: AchievementDef[] = [
@@ -181,17 +181,30 @@ export default function Component() {
     return { unlocked: [], streak: 0, wonStyles: [] };
   });
 
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved) as LeaderboardEntry[];
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+
+  useEffect(() => {
+    const loadScores = async () => {
+      const { data } = await supabase
+        .from("leaderboard")
+        .select("id, name, time_taken, difficulty, bpm")
+        .order("time_taken", { ascending: true })
+        .limit(25);
+
+      if (data) {
+        setLeaderboard(
+          data.map((row) => ({
+            id: row.id,
+            name: row.name,
+            timeTaken: row.time_taken,
+            difficulty: row.difficulty as Difficulty,
+            bpm: row.bpm,
+          }))
+        );
       }
-    } catch {
-      // ignore storage errors
-    }
-    return [];
-  });
+    };
+    loadScores();
+  }, []);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const masterGainRef = useRef<GainNode | null>(null);
@@ -208,12 +221,29 @@ export default function Component() {
   const activeBeatRef = useRef<BeatPattern | null>(null);
   const isPlayingAudioRef = useRef<boolean>(false);
 
-  const saveLeaderboard = useCallback((entries: LeaderboardEntry[]) => {
-    setLeaderboard(entries);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-    } catch {
-      // ignore storage errors
+  const saveScoreToDb = useCallback(async (entry: Omit<LeaderboardEntry, "id">) => {
+    const { data } = await supabase
+      .from("leaderboard")
+      .insert({
+        name: entry.name,
+        time_taken: entry.timeTaken,
+        difficulty: entry.difficulty,
+        bpm: entry.bpm,
+      })
+      .select()
+      .single();
+
+    if (data) {
+      const saved: LeaderboardEntry = {
+        id: data.id,
+        name: data.name,
+        timeTaken: data.time_taken,
+        difficulty: data.difficulty as Difficulty,
+        bpm: data.bpm,
+      };
+      setLeaderboard((prev) =>
+        [...prev, saved].sort((a, b) => a.timeTaken - b.timeTaken).slice(0, 25)
+      );
     }
   }, []);
 
@@ -566,15 +596,12 @@ export default function Component() {
     if (Math.abs(parsed - currentBeat.bpm) <= 2) {
       setTimeTaken(elapsed);
       setPhase("won");
-      const newEntry: LeaderboardEntry = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      void saveScoreToDb({
         name: displayName.trim(),
         timeTaken: elapsed,
         difficulty,
         bpm: currentBeat.bpm,
-      };
-      const updated = [...leaderboard, newEntry].sort((a, b) => a.timeTaken - b.timeTaken);
-      saveLeaderboard(updated);
+      });
 
       const nextStreak = achievementProgress.streak + 1;
       const nextWonStyles = achievementProgress.wonStyles.includes(currentBeat.styleName)
@@ -927,15 +954,6 @@ export default function Component() {
                   Ranked by fastest guess time
                 </p>
               </div>
-              {leaderboard.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => saveLeaderboard([])}
-                  className="text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-fuchsia-400 transition-colors"
-                >
-                  Clear
-                </button>
-              )}
             </div>
 
             {leaderboard.length === 0 ? (
