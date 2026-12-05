@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Play, Square, Volume2, VolumeX, RefreshCw, Music, Check, X, Zap } from "lucide-react";
 import { supabase } from "./supabase";
 
-type Difficulty = "easy" | "intermediate" | "hard";
+type Difficulty = "easy" | "intermediate" | "hard" | "insane";
 type GamePhase = "setup" | "playing" | "won" | "lost";
 
 interface DifficultyConfig {
@@ -29,6 +29,7 @@ interface AchievementProgress {
   streak: number;
   wonStyles: string[];
   wonChallengeStyles?: string[];
+  hardWins?: number;
 }
 
 interface BeatPattern {
@@ -48,6 +49,7 @@ const DIFFICULTIES: Record<Difficulty, DifficultyConfig> = {
   easy: { label: "Easy (60s)", seconds: 60 },
   intermediate: { label: "Intermediate (30s)", seconds: 30 },
   hard: { label: "Hard (10s)", seconds: 10 },
+  insane: { label: "Insane (5s)", seconds: 5 },
 };
 
 const ACHIEVEMENTS_STORAGE_KEY = "bpm_blitz_achievements_v1";
@@ -180,6 +182,13 @@ export default function Component() {
     }
     return { unlocked: [], streak: 0, wonStyles: [] };
   });
+
+  const hardWins = achievementProgress.hardWins ?? 0;
+  const insaneUnlocked = hardWins >= 5;
+  const visibleDifficulties = (Object.keys(DIFFICULTIES) as Difficulty[]).filter(
+    (key) => key !== "insane" || insaneUnlocked
+  );
+  const totalSeconds = DIFFICULTIES[difficulty].seconds;
 
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
 
@@ -600,6 +609,8 @@ export default function Component() {
     setLastGuess(parsed);
     stopAudioLoop();
 
+    
+
     if (Math.abs(parsed - currentBeat.bpm) <= 2) {
       setTimeTaken(elapsed);
       setPhase("won");
@@ -611,6 +622,7 @@ export default function Component() {
       });
 
       const nextStreak = achievementProgress.streak + 1;
+      const nextHardWins = difficulty === "hard" ? hardWins + 1 : hardWins;
       const nextWonStyles = achievementProgress.wonStyles.includes(currentBeat.styleName)
         ? achievementProgress.wonStyles
         : [...achievementProgress.wonStyles, currentBeat.styleName];
@@ -645,6 +657,7 @@ export default function Component() {
         streak: nextStreak,
         wonStyles: nextWonStyles,
         wonChallengeStyles: nextChallengeStyles,
+        hardWins: nextHardWins,
       });
     } else {
       setPhase("lost");
@@ -653,7 +666,7 @@ export default function Component() {
     }
   };
 
-  const totalSeconds = DIFFICULTIES[difficulty].seconds;
+  
   const progressPct = Math.max(0, Math.min(100, (timeLeft / totalSeconds) * 100));
 
   const titleFontStyle: React.CSSProperties = {
@@ -803,8 +816,12 @@ export default function Component() {
               >
                 Difficulty
               </span>
-              <div className="grid grid-cols-3 gap-1.5 bg-[#05030d] p-1 rounded-lg border border-fuchsia-500/30">
-                {(Object.keys(DIFFICULTIES) as Difficulty[]).map((key) => {
+              <div 
+                className={`grid gap-1.5 bg-[#05030d] p-1 rounded-lg border border-fuchsia-500/30 ${
+                  insaneUnlocked ? "grid-cols-4" : "grid-cols-3"
+                }`}
+              >
+                {visibleDifficulties.map((key) => {
                   const active = difficulty === key;
                   return (
                     <button
@@ -814,11 +831,21 @@ export default function Component() {
                       onClick={() => setDifficulty(key)}
                       className={`py-2 px-1 rounded text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-60 ${
                         active
-                          ? "bg-linear-to-r from-cyan-400 to-fuchsia-500 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.45)]"
-                          : "text-slate-400 hover:text-cyan-200"
+                          ? key === "insane"
+                            ? "bg-linear-to-r from-rose-500 to-amber-400 text-slate-950 shadow-[0_0_14px_rgba(244,63,94,0.65)]"
+                            : "bg-linear-to-r from-cyan-400 to-fuchsia-500 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.45)]"
+                          : key === "insane"
+                            ? "text-rose-400 hover:text-rose-300"
+                            : "text-slate-400 hover:text-cyan-200"
                       }`}
                     >
-                      {key === "easy" ? "Easy 60s" : key === "intermediate" ? "Med 30s" : "Hard 10s"}
+                      {key === "easy"
+                        ? "Easy 60s"
+                        : key === "intermediate"
+                          ? "Med 30s"
+                          : key === "hard"
+                            ? "Hard 10s"
+                            : "Insane 5s"}
                     </button>
                   );
                 })}
@@ -1029,7 +1056,7 @@ export default function Component() {
                 <button
                   type="button"
                   onClick={() =>
-                    saveAchievements({ unlocked: [], streak: 0, wonStyles: [], wonChallengeStyles: [] })
+                    saveAchievements({ unlocked: [], streak: 0, wonStyles: [], wonChallengeStyles: [], hardWins: achievementProgress.hardWins ?? 0, })
                   }
                   className="text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-fuchsia-400 transition-colors"
                 >
