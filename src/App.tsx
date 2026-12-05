@@ -191,12 +191,14 @@ export default function Component() {
   const totalSeconds = DIFFICULTIES[difficulty].seconds;
 
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [leaderboardTab, setLeaderboardTab] = useState<Difficulty>("easy");
 
   useEffect(() => {
     const loadScores = async () => {
       const { data, error } = await supabase
         .from("leaderboard")
         .select("id, name, time_taken, difficulty, bpm")
+        .eq("difficulty", leaderboardTab)
         .order("time_taken", { ascending: true })
         .limit(25);
        if (error) {
@@ -216,7 +218,7 @@ export default function Component() {
       }
     };
     loadScores();
-  }, []);
+  }, [leaderboardTab]);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const masterGainRef = useRef<GainNode | null>(null);
@@ -257,8 +259,11 @@ export default function Component() {
         difficulty: data.difficulty as Difficulty,
         bpm: data.bpm,
       };
+      setLeaderboardTab(saved.difficulty);
       setLeaderboard((prev) =>
-        [...prev, saved].sort((a, b) => a.timeTaken - b.timeTaken).slice(0, 25)
+        [...prev.filter((e) => e.difficulty === saved.difficulty), saved]
+          .sort((a, b) => a.timeTaken - b.timeTaken)
+          .slice(0, 25)
       );
     }
   }, []);
@@ -988,6 +993,27 @@ export default function Component() {
                   Ranked by fastest guess time
                 </p>
               </div>
+            </div>
+            <div className="grid grid-cols-4 gap-1 bg-[#05030d] p-1 rounded-lg border border-cyan-500/30">
+              {(["easy", "intermediate", "hard", "insane"] as Difficulty[]).map((tab) => {
+                const active = leaderboardTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setLeaderboardTab(tab)}
+                    className={`py-1.5 px-1 rounded text-[11px] font-bold uppercase tracking-wider transition-all ${
+                      active
+                        ? tab === "insane"
+                          ? "bg-linear-to-r from-rose-500 to-amber-400 text-slate-950 shadow-[0_0_10px_rgba(244,63,94,0.5)]"
+                          : "bg-linear-to-r from-cyan-400 to-fuchsia-500 text-slate-950 shadow-[0_0_10px_rgba(0,240,255,0.4)]"
+                        : "text-slate-400 hover:text-cyan-200"
+                    }`}
+                  >
+                    {tab === "intermediate" ? "Med" : tab}
+                  </button>
+                );
+              })}
             </div>
 
             {leaderboard.length === 0 ? (
